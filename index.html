@@ -123,7 +123,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'£'+(Number(n)||0).toFixed(2).replace(/\.00$/,'');
 const STAGES=[['new','To pack'],['packed','Packed'],['out','Out for delivery'],['done','Delivered']];
-const API='__API_URL__';
+const API='https://script.google.com/macros/s/AKfycbwiBEIiSZ_5-iBjd-wd1Hmf9AzLNhzAo7qRXZFiWUI9QFGe3oKBPMgvludCMEwlMT1LzQ/exec';
 let pin='',orders=[],prices=[],draft=null,tab='new',editing=null,busy=false;
 try{pin=localStorage.getItem('ameerPin')||''}catch{}
 async function api(action,data={}){
