@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ameer Orders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm shop till for a family dates business — quick to use, nothing fancy
+   IDEA: the order book and packing slip on the warehouse counter
+   PICTURE: the paste box and the live packing list are the picture
+   COLOUR and TYPE: Ameer brand — white, dark date-brown ink, gold; Marcellus heads, Jost text
+   LAYOUT: paste + review on top, packing list beside orders, price list folded away */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16120d);--panel:light-dark(#faf6ec,#211b13);--ink:light-dark(#2b2418,#f2ead9);--soft:light-dark(#6b5f4c,#bcae95);--line:light-dark(#e6d6b0,#3d3222);--gold:light-dark(#8a5e0c,#e8b84a);--goldbg:light-dark(#e8b84a,#b88a2a);--red:light-dark(#a3341f,#ff8a73);--green:light-dark(#2f6b3a,#8fd39c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0;line-height:1.1}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;border-bottom:3px solid var(--goldbg);padding-bottom:12px;margin-bottom:20px}
+header h1{font-size:clamp(30px,5vw,44px)}
+.stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--soft)}.stats b{color:var(--ink);font-size:20px;font-weight:600}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--goldbg);outline-offset:2px}
+button.main{background:var(--goldbg);border-color:var(--goldbg);color:#2b2418;font-weight:600}
+button.small{min-height:36px;padding:4px 12px;font-size:14px}
+input,select,textarea{font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+label{font-size:14px;color:var(--soft);display:block;margin-bottom:4px}
+.paste{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px}
+.paste textarea{min-height:120px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
+.review{border-top:1px dashed var(--line);padding-top:14px;display:grid;gap:12px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 80px 90px 44px;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:42px}.seg button[aria-pressed=true]{background:var(--goldbg);color:#2b2418}
+.main-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;margin-top:26px;align-items:start}
+@media(max-width:860px){.main-grid{grid-template-columns:1fr}.pick{order:-1}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;display:grid;gap:8px}
+.card h3{font-size:22px}.meta{color:var(--soft);font-size:14px}
+.lines{margin:0;padding:0;list-style:none}.lines li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--line);padding:3px 0}
+.price{white-space:nowrap;font-weight:600}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;border:1.5px solid currentColor;white-space:nowrap}
+.unpaid{color:var(--red)}.paidc{color:var(--green)}.st{color:var(--gold)}
+.pick{position:sticky;top:12px;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.pick h2{font-size:26px;margin-bottom:4px}
+.pick table{width:100%;border-collapse:collapse;margin:10px 0}.pick td{padding:6px 0;border-bottom:1px dotted var(--line)}.pick td.q{text-align:right;font-weight:600;font-size:20px;white-space:nowrap}
+.empty{color:var(--soft);padding:16px 0}
+.note{font-size:14px;color:var(--soft)}
+details.prices{margin-top:30px;border-top:1px solid var(--line);padding-top:12px}details summary{cursor:pointer;font-family:Marcellus,serif;font-size:22px;min-height:44px;display:flex;align-items:center}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 90px 110px 44px;gap:8px;align-items:center;margin-bottom:8px}
+.confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap}.confirm.on{display:flex}
+.gate{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:50;padding:20px}.gate[hidden]{display:none}.gatebox{width:min(360px,100%);display:grid;gap:12px;border:1.5px solid var(--line);border-top:6px solid var(--goldbg);border-radius:14px;padding:24px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:520px){.item{grid-template-columns:minmax(0,1fr) 64px 44px}.item .ip{display:none}.prow{grid-template-columns:minmax(0,1fr) 80px 44px}.prow .so{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Ameer Orders</h1>
+  <div class="row"><div class="stats" id="stats"></div><button class="small" id="lockBtn">Lock</button></div>
+</header>
+
+<section class="paste" aria-labelledby="pasteh">
+  <h2 id="pasteh" style="font-size:24px">New order</h2>
+  <div>
+    <label for="raw">Paste or forward the WhatsApp message here</label>
+    <textarea id="raw" placeholder="e.g. Salaam, can I get 2 Ajwa 500g and 1 box Safawi 3kg. Will pay cash. 12 Park Road BD7 — Yusuf 07..."></textarea>
+  </div>
+  <div class="row">
+    <button class="main" id="readBtn">Read order</button>
+    <button id="manualBtn">Fill in myself</button>
+    <span class="note" id="readNote"></span>
+  </div>
+  <form class="review" id="review" hidden>
+    <div class="grid2">
+      <div><label for="fName">Customer</label><input id="fName" autocomplete="off"></div>
+      <div><label for="fPhone">Phone</label><input id="fPhone" inputmode="tel" autocomplete="off"></div>
+      <div><label for="fAddr">Address</label><input id="fAddr" autocomplete="off"></div>
+    </div>
+    <div><label>Items</label><div id="items"></div><button type="button" class="small" id="addItem">+ Add item</button></div>
+    <div class="row">
+      <div><label>Payment</label><div class="seg" id="segPay"><button type="button" data-v="cash">Cash</button><button type="button" data-v="bank">Bank transfer</button></div></div>
+      <div><label>How it goes out</label><div class="seg" id="segWay"><button type="button" data-v="delivery">Delivery</button><button type="button" data-v="collection">Collection</button></div></div>
+      <div style="width:120px"><label for="fFee">Delivery £</label><input id="fFee" inputmode="decimal" value="0"></div>
+    </div>
+    <div><label for="fNotes">Notes</label><input id="fNotes" autocomplete="off"></div>
+    <div class="row"><button class="main" type="submit" id="saveBtn">Save order</button><button type="button" id="cancelBtn">Cancel</button><b id="fTotal"></b></div>
+  </form>
+</section>
+
+<div class="main-grid">
+  <section aria-labelledby="ordh">
+    <h2 id="ordh" style="font-size:28px;margin-bottom:12px">Orders</h2>
+    <div class="tabs" id="tabs"></div>
+    <div id="list"><p class="empty">Loading orders…</p></div>
+  </section>
+  <aside class="pick" aria-labelledby="pickh">
+    <h2 id="pickh">Get from the warehouse</h2>
+    <p class="note">Everything in orders not packed yet.</p>
+    <div id="pick"></div>
+    <button class="small" id="copyPick">Copy list</button>
+  </aside>
+</div>
+
+<details class="prices" id="pricesBox">
+  <summary>Price list</summary>
+  <p class="note">Used to price orders. Changing a price here doesn't change orders already saved.</p>
+  <div id="prices"></div>
+  <div class="row"><button class="small" id="addPrice">+ Add product</button><button class="small main" id="savePrices">Save prices</button></div>
+</details>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div id="gate" class="gate" hidden><form id="gateForm" class="gatebox"><h2 style="font-size:30px">Ameer Orders</h2><label for="pinIn">Enter the shop PIN</label><input id="pinIn" type="password" autocomplete="current-password" inputmode="text"><button class="main" type="submit">Open</button><p class="note" id="gateMsg" role="status"></p></form></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'£'+(Number(n)||0).toFixed(2).replace(/\.00$/,'');
+const STAGES=[['new','To pack'],['packed','Packed'],['out','Out for delivery'],['done','Delivered']];
+const API='__API_URL__';
+let pin='',orders=[],prices=[],draft=null,tab='new',editing=null,busy=false;
+try{pin=localStorage.getItem('ameerPin')||''}catch{}
+async function api(action,data={}){
+  if(!API.startsWith('https://')){toast('Not connected to the order sheet yet');throw new Error('noapi')}
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pin,action,...data})});
+  const j=await r.json();
+  if(!j.ok){if(j.error==='pin')lock('That PIN didn’t work.');throw new Error(j.error)}
+  if(j.orders)orders=j.orders.map(o=>({...o,items:Array.isArray(o.items)?o.items:[]}));
+  if(j.prices){prices=j.prices;drawPrices()}
+  draw();if(draft)drawItems();return j;
+}
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)};
+
+function total(o){return o.items.reduce((s,i)=>s+(i.qty||0)*(i.price||0),0)+(Number(o.fee)||0)}
+function priceOf(name){return prices.find(p=>p.name===name)}
+
+/* ---------- review form ---------- */
+function openReview(d){
+  draft=d;$('review').hidden=false;
+  $('fName').value=d.customer||'';$('fPhone').value=d.phone||'';$('fAddr').value=d.address||'';$('fNotes').value=d.notes||'';$('fFee').value=d.fee??0;
+  setSeg('segPay',d.payment);setSeg('segWay',d.way);drawItems();$('fName').focus();
+}
+function setSeg(id,v){for(const b of $(id).querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.v===v)}
+function getSeg(id){return $(id).querySelector('[aria-pressed=true]')?.dataset.v||''}
+for(const id of ['segPay','segWay'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSeg(id,b.getAttribute('aria-pressed')==='true'?'':b.dataset.v)});
+function drawItems(){
+  const opts=n=>prices.map(p=>`<option ${p.name===n?'selected':''}>${esc(p.name)}</option>`).join('')+(n&&!priceOf(n)?`<option selected>${esc(n)}</option>`:'');
+  $('items').innerHTML=draft.items.map((it,i)=>`<div class="item" data-i="${i}" style="margin-bottom:8px">
+    <select aria-label="Product" data-k="name"><option value="">Choose…</option>${opts(it.name)}</select>
+    <input aria-label="Quantity" data-k="qty" inputmode="numeric" value="${esc(it.qty)}">
+    <input class="ip" aria-label="Price each" data-k="price" inputmode="decimal" value="${esc(it.price)}">
+    <button type="button" class="small" aria-label="Remove item" data-del="${i}">✕</button></div>`).join('')||'<p class="note">No items yet.</p>';
+  $('fTotal').textContent='Total '+money(total({items:draft.items,fee:$('fFee').value}));
+}
+$('items').addEventListener('input',e=>{const r=e.target.closest('.item');if(!r)return;const it=draft.items[r.dataset.i],k=e.target.dataset.k;
+  if(k==='name'){it.name=e.target.value;const p=priceOf(it.name);if(p){it.price=p.price;r.querySelector('[data-k=price]').value=p.price}}
+  else it[k]=parseFloat(e.target.value)||0;
+  $('fTotal').textContent='Total '+money(total({items:draft.items,fee:$('fFee').value}))});
+$('items').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){draft.items.splice(+d,1);drawItems()}});
+$('addItem').onclick=()=>{draft.items.push({name:'',qty:1,price:0});drawItems()};
+$('fFee').oninput=()=>$('fTotal').textContent='Total '+money(total({items:draft.items,fee:$('fFee').value}));
+$('cancelBtn').onclick=()=>{$('review').hidden=true;draft=null;editing=null};
+$('manualBtn').onclick=()=>{editing=null;openReview({raw:$('raw').value.trim(),items:[{name:'',qty:1,price:0}],fee:0})};
+
+const NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12,dozen:12,a:1,an:1};
+const KINDS=[['chocolate',/choc|chocolate/],['medjool',/medjool|majdool|mejdool|medjoul/],['ajwa',/ajwa|ajua|ajwah|ajwah/],['ambar',/ambar|amber|anbar/],['safawi',/safawi|safawy|safari|safwi/],['mashrooq',/mashrooq|mushrooq|mashruk|mashrook|mushrook/],['sukkari',/sukkari|sukari|sugai|sukary|sukkary|sugay/]];
+function findPrice(kind,seg){
+  const n=p=>p.name.toLowerCase();
+  let c=prices.filter(p=>n(p).includes(kind==='ambar'?'amb':kind==='mashrooq'?'mash':kind));
+  if(kind==='chocolate'){const big=/14/.test(seg);return c.find(p=>big?/14/.test(p.name):/\b7\b/.test(p.name))||c[0]}
+  if(kind==='ajwa')c=c.filter(p=>!/choc/i.test(p.name));
+  const kg=/3\s*k|kilo|kg|big box|large/.test(seg);
+  return c.find(p=>kg?/3\s*kg/i.test(p.name):/500/.test(p.name))||c[0];
+}
+function readMessage(raw){
+  const o={raw,customer:'',phone:'',address:'',payment:'',way:'',notes:'',items:[],fee:0};
+  const lines=raw.split(/\n+/);
+  const pre=raw.match(/\[\d{1,2}[\/.]\d{1,2}(?:[\/.]\d{2,4})?,?\s*\d{1,2}:\d{2}[^\]]*\]\s*([^:\n]{2,40}):/);
+  const named=raw.match(/(?:name|this is|it'?s)\s*[:\-]?\s*([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)/);
+  o.customer=(named?.[1]||pre?.[1]||'').replace(/[~+]/g,'').trim();
+  const ph=raw.replace(/[()\-]/g,' ').match(/(?:\+44\s?7|07)\d{3}\s?\d{3}\s?\d{3}/);if(ph)o.phone=ph[0].replace(/\s+/g,' ').trim();
+  const pc=raw.match(/\b[A-Z]{1,2}\d{1,2}[A-Z]?\s?\d[A-Z]{2}\b/i);
+  const ST='road|rd|street|st|lane|ln|avenue|ave|close|drive|dr|terrace|grove|way|crescent|place|court|gardens|walk|view|mount|rise|hill|green';
+  const am=raw.match(new RegExp('\\d+[a-z]?,?\\s+[A-Za-z\'\\- ]{2,40}?\\b('+ST+')\\b[^\\n]*?(\\b[A-Z]{1,2}\\d{1,2}[A-Z]?\\s?\\d[A-Z]{2}\\b|(?=[.!\\n]|$))','i'));
+  if(am)o.address=am[0].replace(/[,\s]+$/,'').trim();else if(pc)o.address=pc[0].toUpperCase();
+  const t=raw.toLowerCase();
+  if(/bank|transfer|bacs|sent (the )?money|pay online|online banking/.test(t))o.payment='bank';else if(/cash/.test(t))o.payment='cash';
+  if(/collect|pick ?up|pickup|come (and|to) (get|pick)/.test(t))o.way='collection';else if(/deliver|drop|address/.test(t)||o.address)o.way='delivery';
+  const segs=t.replace(/\[[^\]]*\][^:]*:/g,'\n').split(/[\n,;]|\band\b|\+|&/);
+  const unknown=[];
+  for(const seg of segs){
+    const k=KINDS.find(([,re])=>re.test(seg));if(!k)continue;
+    const cleaned=seg.replace(/500\s*g|3\s*kg|\d+\s*kg|\b1?4\s*(pack|pcs|piece)s?|\b7\s*(pack|pcs|piece)s?|\b14\b|0\d{9,}/g,' ');
+    let q=cleaned.match(/(\d+)\s*(x|boxes|box|packs?|pcs|tubs?|trays?|of)?/);let qty=q?parseInt(q[1]):0;
+    if(!qty){const w=cleaned.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|dozen|an?)\b/);qty=w?NUMW[w[1]]:1}
+    if(/carton/.test(seg)&&!/choc/.test(seg))qty*=12;
+    const p=findPrice(k[0],seg);
+    if(p){const ex=o.items.find(i=>i.name===p.name);if(ex)ex.qty+=qty;else o.items.push({name:p.name,qty,price:p.price})}else unknown.push(seg.trim());
+  }
+  if(unknown.length)o.notes='Check: '+unknown.join('; ');
+  if(!o.items.length)o.items=[{name:'',qty:1,price:0}];
+  return o;
+}
+$('readBtn').onclick=()=>{
+  const raw=$('raw').value.trim();if(!raw){$('raw').focus();return}
+  editing=null;const o=readMessage(raw);openReview(o);
+  $('readNote').textContent=o.items[0].name?'Check it, then save.':'Couldn’t spot the items — please add them.';
+};
+
+$('review').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const items=draft.items.filter(i=>i.name&&i.qty>0);
+  if(!items.length){toast('Add at least one item');return}
+  const o={customer:$('fName').value.trim(),phone:$('fPhone').value.trim(),address:$('fAddr').value.trim(),notes:$('fNotes').value.trim(),
+    payment:getSeg('segPay'),way:getSeg('segWay'),fee:parseFloat($('fFee').value)||0,items,raw:draft.raw||''};
+  $('saveBtn').disabled=true;
+  try{
+    await api('save',{order:{...o,id:editing||''}});
+    $('review').hidden=true;$('raw').value='';$('readNote').textContent='';draft=null;editing=null;toast('Order saved');tab='new';
+  }catch(err){if(err.message!=='pin'&&err.message!=='noapi')toast('Couldn’t save — check your internet and try again')}
+  finally{$('saveBtn').disabled=false}
+});
+
+/* ---------- orders list ---------- */
+function drawTabs(){
+  const n=k=>k==='unpaid'?orders.filter(o=>!o.paid).length:k==='all'?orders.length:orders.filter(o=>o.status===k).length;
+  $('tabs').innerHTML=[...STAGES,['unpaid','Not paid'],['all','All']].map(([k,l])=>`<button class="small" data-t="${k}" aria-pressed="${tab===k}">${l} (${n(k)})</button>`).join('');
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;draw()}};
+function draw(){
+  drawTabs();
+  const show=orders.filter(o=>tab==='all'||(tab==='unpaid'?!o.paid:o.status===tab));
+  $('list').innerHTML=show.length?show.map(o=>{
+    const si=STAGES.findIndex(s=>s[0]===o.status),next=STAGES[si+1];
+    const d=new Date(o.created||0);
+    return `<article class="card" data-id="${esc(o.id)}">
+      <div class="row" style="justify-content:space-between"><h3>${esc(o.customer||'No name')}</h3><span class="price" style="font-size:20px">${money(total(o))}</span></div>
+      <div class="meta">${esc(d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}))} ${esc(d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))}${o.phone?' · '+esc(o.phone):''}${o.address?' · '+esc(o.address):''}${o.way?' · '+(o.way==='delivery'?'Delivery':'Collection'):''}</div>
+      <ul class="lines">${o.items.map(i=>`<li><span>${esc(i.qty)} × ${esc(i.name)}</span><span class="price">${money(i.qty*i.price)}</span></li>`).join('')}${o.fee?`<li><span>Delivery</span><span class="price">${money(o.fee)}</span></li>`:''}</ul>
+      ${o.notes?`<div class="meta">Note: ${esc(o.notes)}</div>`:''}
+      <div class="row">
+        <span class="chip st">${esc(STAGES[si]?.[1]||'')}</span>
+        <span class="chip ${o.paid?'paidc':'unpaid'}">${o.paid?'Paid':'Not paid'} · ${o.payment==='bank'?'Bank transfer':o.payment==='cash'?'Cash':'Payment ?'}</span>
+      </div>
+      <div class="row">
+        ${next?`<button class="small main" data-a="next">${esc(next[1]==='Packed'?'Mark packed':next[1]==='Out for delivery'?(o.way==='collection'?'Ready to collect':'Out for delivery'):(o.way==='collection'?'Collected':'Delivered'))}</button>`:''}
+        ${si>0?`<button class="small" data-a="back">Undo step</button>`:''}
+        <button class="small" data-a="paid">${o.paid?'Mark not paid':'Mark paid'}</button>
+        <button class="small" data-a="msg">Copy message</button>
+        <button class="small" data-a="edit">Edit</button>
+        <button class="small" data-a="del">Delete</button>
+        <span class="confirm"><span>Delete this order?</span><button class="small" data-a="yes">Yes, delete</button><button class="small" data-a="no">Keep</button></span>
+      </div></article>`}).join(''):`<p class="empty">${tab==='new'?'Nothing to pack. Paste a WhatsApp order above.':'No orders here.'}</p>`;
+  drawPick();drawStats();
+}
+$('list').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;const card=b.closest('.card'),id=card.dataset.id,o=orders.find(x=>x.id===id),a=b.dataset.a;
+  const si=STAGES.findIndex(s=>s[0]===o.status);
+  try{
+    if(a==='next'){b.disabled=true;await api('set',{id,status:STAGES[si+1][0]})}
+    else if(a==='back'){b.disabled=true;await api('set',{id,status:STAGES[si-1][0]})}
+    else if(a==='paid'){b.disabled=true;await api('set',{id,paid:!o.paid})}
+    else if(a==='del')card.querySelector('.confirm').classList.add('on');
+    else if(a==='no')card.querySelector('.confirm').classList.remove('on');
+    else if(a==='yes'){await api('delete',{id});toast('Order deleted')}
+    else if(a==='edit'){editing=id;openReview(JSON.parse(JSON.stringify(o)));$('review').scrollIntoView({behavior:'smooth'})}
+    else if(a==='msg'){
+      const t=`Assalamu alaikum${o.customer?' '+o.customer:''},\nYour Ameer order:\n${o.items.map(i=>`${i.qty} x ${i.name} – ${money(i.qty*i.price)}`).join('\n')}${o.fee?`\nDelivery – ${money(o.fee)}`:''}\nTotal: ${money(total(o))}\n${o.paid?'Payment received, JazakAllah khair.':o.payment==='bank'?'Payment by bank transfer.':o.payment==='cash'?'Payment in cash on '+(o.way==='collection'?'collection':'delivery')+'.':''}`;
+      await navigator.clipboard.writeText(t);toast('Message copied — paste it in WhatsApp')}
+  }catch(err){toast(a==='msg'?'Couldn’t copy':'Couldn’t update — try again')}
+};
+
+/* ---------- packing list ---------- */
+function pickRows(){
+  const m=new Map();for(const o of orders.filter(o=>o.status==='new'))for(const i of o.items)m.set(i.name,(m.get(i.name)||0)+(i.qty||0));
+  return [...m].sort((a,b)=>a[0].localeCompare(b[0]));
+}
+function drawPick(){
+  const r=pickRows();
+  $('pick').innerHTML=r.length?`<table>${r.map(([n,q])=>{const c=/500g/i.test(n)&&q>=12?` <span class="note">(${Math.floor(q/12)} carton${q>=24?'s':''}${q%12?' + '+q%12:''})</span>`:'';const so=priceOf(n)?.soldOut?' <span class="chip unpaid">sold out</span>':'';return `<tr><td>${esc(n)}${so}${c}</td><td class="q">${q}</td></tr>`}).join('')}</table>`:'<p class="empty">Nothing to collect.</p>';
+}
+$('copyPick').onclick=async()=>{try{await navigator.clipboard.writeText('Ameer – from the warehouse:\n'+pickRows().map(([n,q])=>`${q} x ${n}`).join('\n'));toast('List copied')}catch{toast('Couldn’t copy')}};
+function drawStats(){
+  const unpaid=orders.filter(o=>!o.paid);
+  $('stats').innerHTML=`<span><b>${orders.filter(o=>o.status==='new').length}</b> to pack</span><span><b>${orders.filter(o=>o.status==='packed'||o.status==='out').length}</b> to deliver</span><span><b>${money(unpaid.reduce((s,o)=>s+total(o),0))}</b> not paid yet</span>`;
+}
+
+/* ---------- prices ---------- */
+let pdraft=[];
+function drawPrices(){pdraft=prices.map(p=>({...p}));renderP()}
+function renderP(){
+  $('prices').innerHTML=pdraft.length?pdraft.map((p,i)=>`<div class="prow" data-i="${i}"><input aria-label="Product name" data-k="name" value="${esc(p.name)}"><input aria-label="Price" data-k="price" inputmode="decimal" value="${esc(p.price)}"><label class="so" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" data-k="soldOut" style="width:22px;height:22px" ${p.soldOut?'checked':''}>Sold out</label><button class="small" aria-label="Remove product" data-del="${i}">✕</button></div>`).join(''):'<p class="note">No prices yet — add your products.</p>';
+}
+$('prices').addEventListener('input',e=>{const r=e.target.closest('.prow');if(!r)return;const p=pdraft[r.dataset.i],k=e.target.dataset.k;p[k]=k==='soldOut'?e.target.checked:k==='price'?parseFloat(e.target.value)||0:e.target.value});
+$('prices').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){pdraft.splice(+d,1);renderP()}});
+$('addPrice').onclick=()=>{pdraft.push({name:'',price:0,soldOut:false});renderP()};
+$('savePrices').onclick=async()=>{try{await api('prices',{list:pdraft.filter(p=>p.name.trim())});toast('Prices saved')}catch{toast('Couldn’t save prices')}};
+
+/* ---------- start ---------- */
+function lock(msg){try{localStorage.removeItem('ameerPin')}catch{};pin='';$('gate').hidden=false;$('gateMsg').textContent=msg||'';$('pinIn').value='';$('pinIn').focus()}
+$('gateForm').addEventListener('submit',async e=>{e.preventDefault();pin=$('pinIn').value.trim();if(!pin)return;$('gateMsg').textContent='Checking…';
+  try{await api('load');$('gate').hidden=true;try{localStorage.setItem('ameerPin',pin)}catch{}}catch(err){if(err.message!=='pin')$('gateMsg').textContent='Couldn’t connect — check your internet.'}});
+$('lockBtn').onclick=()=>lock('');
+async function refresh(){if(busy||!pin||document.hidden||!$('gate').hidden)return;busy=true;try{await api('load')}catch{}busy=false}
+setInterval(refresh,20000);document.addEventListener('visibilitychange',refresh);
+drawTabs();drawPick();drawStats();
+if(pin){$('gate').hidden=true;$('list').innerHTML='<p class="empty">Loading orders…</p>';api('load').catch(()=>{$('list').innerHTML='<p class="empty">Couldn’t load orders — check your internet and refresh.</p>'})}else lock('');
+}
+</script>
+</body>
+</html>
